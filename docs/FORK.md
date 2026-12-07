@@ -8,6 +8,7 @@
 
 | 日期 | 类型（feat/fix/change/schema） | 摘要 | 文件 / 模块 | 分支 / 提交 |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | fix | 交易表单：修复在 Android 上从数字金额框切换到「交易标题」（或备注）时（含按键盘「下一步」和直接点击），第三方中文输入法虽显示中文键盘但只能直接输入英文、不出拼音候选栏的问题。新增 `AmountToTextFocusBridge`，在数字键盘完全收起后调用 `TextInput.clearClient` 将输入会话重置为 `inputType=0`，再聚焦文本输入框以全新启动中文输入会话（`restarting=false`） | `lib/app/transactions/form/state/amount_to_text_focus_bridge.dart`、`lib/app/transactions/form/state/transaction_form_controller.dart`、`lib/app/transactions/form/widgets/transaction_form_amount_block.dart`、`test/transaction_form_focus_test.dart` | `custom` |
 | 2026-11-09 | feat | 默认隐藏收入：收入金额默认模糊，点一下任意被模糊的数字即可在本次会话显示全部收入；应用切到后台或重启后恢复遮挡。遮挡范围：首页/账户详情的收入卡片、交易页汇总的收入与余额、交易列表和详情里的收入交易金额、统计页的现金流（余额、收入、占比条）与按周期图表、分类图的「收入」标签。支出不受影响 | `lib/core/services/income_privacy_service.dart`、`lib/core/presentation/widgets/income_mask.dart`、`test/income_mask_test.dart`，以及下方「修改过的上游文件」 | `my/feature-hide-income`（`0e05b8bb`，合并提交 `b8903a5a`） |
 | 2026-11-09 | change | 本地签名：release 密钥副本放入 `android/keys/`（已被 git 忽略），配置 `key.properties`，本地 release 包与 Actions 产物签名一致，可覆盖安装 | `android/keys/`（不入库）、`docs/FORK_DEV_GUIDE.md` | `my/feature-ui-tweaks` |
 | 2026-11-09 | change | 文档：`CLAUDE.md` 增加「环境目录」，说明默认使用 `../android-env/` | `CLAUDE.md` | `my/feature-ui-tweaks` |
@@ -46,7 +47,8 @@
 | `lib/app/home/dashboard.page.dart` | 去掉余额大卡片、吸顶栏和用户信息（`_buildWelcome`） | `// FORK:` |
 | `lib/app/transactions/list/transactions.page.dart` | 月份模式（`_effectiveFilters`） | `// FORK:` |
 | `lib/app/categories/selectors/category_picker.dart` | 拖拽排序，`reorderSubset` | `// FORK:` |
-| `lib/app/transactions/form/widgets/transaction_form_amount_block.dart` | `onEditingComplete` 焦点处理 | `// FORK:` |
+| `lib/app/transactions/form/state/transaction_form_controller.dart` | 接入 `AmountToTextFocusBridge`（金额框到标题/备注框的 Android 输入法重置） | `// FORK:` |
+| `lib/app/transactions/form/widgets/transaction_form_amount_block.dart` | `onEditingComplete` 焦点处理（委托给 `moveFocusFromAmountToTitle`） | `// FORK:` |
 | `lib/app/transactions/form/widgets/transaction_form_fields.dart` | 标题框 `keyboardType` | `// FORK` |
 | `lib/i18n/json/zh-CN.json` | 用词和术语调整、新增词条（JSON 没有注释，合并上游时要检查） | 无 |
 

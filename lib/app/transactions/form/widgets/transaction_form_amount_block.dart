@@ -184,15 +184,10 @@ class TransactionFormAmountBlock extends StatelessWidget {
                     controller: ctrl,
                     focusNode: c.amountFocusNode,
                     textInputAction: TextInputAction.next,
-                    // FORK: move focus once, straight to the title field. Drop
-                    // the focus first so the IME re-reads the title's text
-                    // keyboard type instead of keeping the numeric one.
-                    onEditingComplete: () {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => c.titleFocusNode.requestFocus(),
-                      );
-                    },
+                    // FORK: move focus once to the title field via a clean
+                    // Android IME reset so third-party Chinese IMEs re-enable
+                    // Pinyin composition instead of typing raw English.
+                    onEditingComplete: c.moveFocusFromAmountToTitle,
                     textAlign: TextAlign.center,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -208,9 +203,10 @@ class TransactionFormAmountBlock extends StatelessWidget {
                     decoration: InputDecoration(
                       isDense: true,
                       fillColor: Colors.transparent,
-                      hoverColor: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHigh.withOpacity(0.05),
+                      hoverColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHigh
+                          .withOpacity(0.05),
                       border: InputBorder.none,
                       hintText: '0',
                       floatingLabelBehavior: FloatingLabelBehavior.always,

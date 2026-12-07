@@ -10,6 +10,7 @@ import 'package:monekin/app/categories/selectors/category_picker.dart';
 import 'package:monekin/app/tags/tags_selector.modal.dart';
 import 'package:monekin/app/transactions/form/dialogs/amount_selector.dart';
 import 'package:monekin/app/transactions/form/dialogs/evaluate_expression.dart';
+import 'package:monekin/app/transactions/form/state/amount_to_text_focus_bridge.dart'; // FORK: clean IME reset from amount to text fields
 import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/account/account_service.dart';
 import 'package:monekin/core/database/services/account/holding_service.dart';
@@ -60,6 +61,11 @@ class TransactionFormController extends ChangeNotifier {
     quantityController.addListener(_onTradeFieldChanged);
     priceController.addListener(_onTradeFieldChanged);
     tradeTotalController.addListener(_safeNotify);
+    // FORK: reset Android IME cleanly when moving from numeric amount to text
+    _amountToTextFocusBridge = AmountToTextFocusBridge(
+      amountFocusNode: amountFocusNode,
+      textFocusNodes: [titleFocusNode, notesFocusNode],
+    );
   }
 
   final TransactionType? _mode;
@@ -80,6 +86,12 @@ class TransactionFormController extends ChangeNotifier {
   final FocusNode titleFocusNode = FocusNode(debugLabel: 'transactionTitle');
   final FocusNode notesFocusNode = FocusNode(debugLabel: 'transactionNotes');
   final FocusNode quantityFocusNode = FocusNode(debugLabel: 'tradeQuantity');
+  late final AmountToTextFocusBridge _amountToTextFocusBridge; // FORK
+
+  // FORK: move focus cleanly from numeric amount field to title field
+  void moveFocusFromAmountToTitle() {
+    _amountToTextFocusBridge.moveFromAmountTo(titleFocusNode);
+  }
 
   Future<void>? _formDefaultsFuture;
 
@@ -502,6 +514,7 @@ class TransactionFormController extends ChangeNotifier {
     tradeTotalController.dispose();
     notesController.dispose();
     titleController.dispose();
+    _amountToTextFocusBridge.dispose(); // FORK
     amountFocusNode.dispose();
     titleFocusNode.dispose();
     notesFocusNode.dispose();
